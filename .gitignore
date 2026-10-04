@@ -1,0 +1,8 @@
+node_modules/
+dist/
+vendor/pdfjs.js
+vendor/pdfjs-worker.js
+vendor/jspdf.js
+vendor/tailwind.js
+*.log
+.DS_Store

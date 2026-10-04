@@ -1,0 +1,42 @@
+{
+  "name": "camplan-pro",
+  "version": "1.0.0",
+  "description": "Security Camera Blueprint Editor - Offline Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "setup": "node setup.js",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^41.2.0",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.camplan.pro",
+    "productName": "CamPlan Pro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "vendor/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CamPlan Pro</title>
+    <script>
+        (function(){var d=localStorage.theme==="dark"||(!("theme" in localStorage)&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.setAttribute("data-theme","dark");})();
+    </script>
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --bg-base:#f1f5f9;--bg-surface:#ffffff;--bg-surface2:#f8fafc;
+            --bg-muted:#f1f5f9;--bg-muted2:#e2e8f0;--border:#e2e8f0;--border2:#cbd5e1;
+            --text-primary:#1e293b;--text-secondary:#475569;--text-muted:#94a3b8;
+            --accent:#4f46e5;--accent-hover:#4338ca;--accent-light:#eef2ff;--accent-text:#4f46e5;
+            --red:#ef4444;--red-light:#fef2f2;--scrollbar:#cbd5e1;
+            --shadow-sm:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+            --shadow-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+            --shadow-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+            --shadow-xl:0 20px 25px -5px rgba(0,0,0,.1),0 10px 10px -5px rgba(0,0,0,.04);
+        }
+        [data-theme="dark"]{
+            --bg-base:#0f172a;--bg-surface:#1e293b;--bg-surface2:#0f172a;
+            --bg-muted:#334155;--bg-muted2:#475569;--border:#334155;--border2:#475569;
+            --text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#64748b;
+            --accent:#6366f1;--accent-hover:#818cf8;--accent-light:rgba(99,102,241,.15);--accent-text:#818cf8;
+            --red:#f87171;--red-light:rgba(239,68,68,.1);--scrollbar:#475569;
+        }
+        html,body{height:100%}
+        body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;background:var(--bg-base);color:var(--text-primary);display:flex;flex-direction:column;overflow:hidden;line-height:1.5}
+        ::-webkit-scrollbar{width:6px;height:6px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:10px}
+        button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+        button:disabled{cursor:not-allowed;opacity:.4}
+        input,select,textarea{font:inherit;color:inherit}
+
+        /* HEADER */
+        #app-header{background:var(--bg-surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:20}
+        .hdr-left{display:flex;align-items:center;gap:12px}
+        .app-icon{width:36px;height:36px;background:var(--accent);color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--shadow-sm)}
+        .app-title{font-size:17px;font-weight:700;letter-spacing:-.3px}
+        .app-sub{font-size:10px;color:var(--text-muted);margin-top:-2px}
+        .hdr-right{display:flex;align-items:center;gap:8px}
+        .icon-btn{padding:7px;border-radius:8px;background:var(--bg-muted);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;transition:background .15s}
+        .icon-btn:hover{background:var(--bg-muted2)}
+        .outline-btn{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface2);color:var(--text-primary);font-size:13px;font-weight:600;transition:background .15s}
+        .outline-btn:hover{background:var(--bg-muted)}
+        .primary-btn{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;box-shadow:var(--shadow-sm);transition:background .15s}
+        .primary-btn:hover{background:var(--accent-hover)}
+
+        /* TOOLBAR */
+        #main-toolbar{background:var(--bg-surface);border-bottom:1px solid var(--border);padding:8px 16px;display:none;align-items:center;justify-content:space-between;flex-shrink:0;overflow-x:auto;box-shadow:0 1px 4px rgba(0,0,0,.04);z-index:10;min-width:max-content;}
+        #main-toolbar.visible{display:flex}
+        .tb-group{display:flex;align-items:center;gap:2px;background:var(--bg-muted);border-radius:10px;padding:4px;flex-shrink:0}
+        .tb-div{width:1px;height:24px;background:var(--border);flex-shrink:0;margin:0 4px}
+        .tb-minidiv{width:1px;height:16px;background:var(--border2);margin:0 2px;flex-shrink:0}
+        .tool-btn{padding:7px;border-radius:7px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s,box-shadow .12s}
+        .tool-btn:hover:not(:disabled){background:var(--bg-surface)}
+        .tool-btn.active{background:var(--bg-surface);color:var(--accent);box-shadow:var(--shadow-sm)}
+        .page-nav{display:flex;align-items:center;gap:2px;background:var(--bg-muted);border-radius:10px;padding:4px}
+        .page-nav button{padding:4px 6px;border-radius:6px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}
+        .page-nav button:hover:not(:disabled){background:var(--bg-surface)}
+        #page-info{padding:0 8px;font-size:12px;font-weight:700;color:var(--text-secondary);min-width:52px;text-align:center}
+        .color-wrap{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);overflow:hidden;position:relative;flex-shrink:0}
+        .color-wrap input[type=color]{position:absolute;width:200%;height:200%;top:-25%;left:-25%;cursor:pointer;opacity:0;z-index:2}
+        #color-indicator{width:100%;height:100%;background:#3b82f6}
+        .danger-btn{padding:7px;border-radius:8px;color:var(--red);display:flex;align-items:center;justify-content:center;transition:background .15s}
+        .danger-btn:hover{background:var(--red-light)}
+
+        /* MAIN LAYOUT */
+        #main-layout{flex:1;display:flex;overflow:hidden;position:relative}
+        #pdf-scroll{flex:1;overflow:auto;background:var(--bg-base);display:block;padding:24px;position:relative}
+        #pdf-wrapper{background:#fff;position:relative;margin:0 auto;box-shadow:var(--shadow-md);display:none}
+        #pdf-wrapper.visible{display:block}
+        .annot-layer{position:absolute;top:0;left:0;pointer-events:none;width:100%;height:100%}
+        .interact-layer{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;z-index:10}
+        body.mode-pan .interact-layer{pointer-events:none}
+        body.mode-select .interact-layer{pointer-events:auto;cursor:default}
+        body.mode-draw .interact-layer{pointer-events:auto;cursor:crosshair}
+
+        /* EMPTY STATE */
+        #empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-base);z-index:20}
+        #empty-state::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.07) 1px,transparent 1px);background-size:24px 24px}
+        .empty-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:20px;padding:40px 32px;max-width:340px;text-align:center;box-shadow:var(--shadow-xl);position:relative;z-index:1}
+        .empty-icon{width:64px;height:64px;background:var(--accent-light);color:var(--accent-text);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+        .empty-card h3{font-size:20px;font-weight:700;margin-bottom:8px}
+        .empty-card p{color:var(--text-secondary);font-size:13px;margin-bottom:24px;line-height:1.6}
+        .empty-hint{font-size:11px;color:var(--text-muted);margin-top:10px}
+        .btn-full{width:100%;justify-content:center;padding:12px!important;border-radius:12px!important;font-size:14px!important}
+
+        /* SIDEBAR */
+        #sidebar{width:272px;background:var(--bg-surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform 300ms cubic-bezier(0.4, 0, 0.2, 1), margin-left 300ms cubic-bezier(0.4, 0, 0.2, 1)}
+        .sb-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+        .sb-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--text-primary)}
+        .sb-title svg{color:var(--accent-text)}
+        #annotation-list{flex:1;overflow-y:auto;padding:10px;background:var(--bg-surface2);display:flex;flex-direction:column;gap:6px}
+        .annot-empty{color:var(--text-muted);font-size:13px;text-align:center;margin-top:40px}
+        .annot-item{background:var(--bg-surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-shadow:var(--shadow-sm)}
+        .annot-item:hover{border-color:var(--accent)}
+        .annot-item.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow-sm)}
+        .annot-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .annot-content{flex:1;overflow:hidden}
+        .annot-rename{width:100%;background:transparent;border:none;outline:none;font-size:13px;font-weight:600;color:var(--text-primary);padding:2px 4px;margin-left:-4px;border-radius:4px}
+        .annot-rename:focus{background:var(--bg-muted)}
+        .del-annot{padding:6px;border-radius:7px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s}
+        .del-annot:hover{background:var(--red-light);color:var(--red)}
+        #annot-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:none;align-items:center;justify-content:center}
+        #annot-badge.visible{display:flex}
+        #sidebar-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:39;display:none}
+        #sidebar-backdrop.visible{display:block}
+        @media(max-width:900px){#sidebar{position:fixed;top:0;left:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform 300ms cubic-bezier(0.4, 0, 0.2, 1)}#sidebar.open{transform:translateX(0)}}
+        @media(min-width:901px){#close-sb{display:none} #sidebar.closed{margin-left:-272px}}
+        #toggle-sb{display:flex;position:relative}
+
+        /* CAMERA PANEL */
+        #cam-panel{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:20px;padding:16px;width:min(460px,calc(100vw - 32px));box-shadow:0 10px 40px -10px rgba(0,0,0,.3);z-index:50;display:none;backdrop-filter:blur(12px)}
+        [data-theme="dark"] #cam-panel{background:rgba(30,41,59,.97)}
+        #cam-panel.visible{display:block}
+        .cp-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+        .cp-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+        .cp-actions{display:flex;align-items:center;gap:6px}
+        .cp-btn{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 8px;border-radius:6px;transition:background .15s}
+        .cp-btn-a{background:var(--accent-light);color:var(--accent-text)}
+        .cp-btn-a:hover{background:rgba(99,102,241,.2)}
+        .cp-btn-b{background:var(--bg-muted);color:var(--text-primary)}
+        .cp-btn-b:hover{background:var(--bg-muted2)}
+        .cp-rows{display:flex;flex-direction:column;gap:10px}
+        .cp-row{display:flex;align-items:center;gap:10px}
+        .cp-label{font-size:11px;font-weight:600;color:var(--text-muted);width:60px;flex-shrink:0}
+        .cp-input{flex:1;background:var(--bg-muted);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;outline:none;transition:border-color .15s}
+        .cp-input:focus{border-color:var(--accent)}
+        .cp-select{flex:1;background:var(--bg-muted);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;outline:none;cursor:pointer}
+        input[type=range]{-webkit-appearance:none;width:100%;background:transparent;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:16px;width:16px;border-radius:50%;background:var(--accent);cursor:pointer;margin-top:-6px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+        input[type=range]::-webkit-slider-runnable-track{width:100%;height:4px;background:var(--border2);border-radius:2px}
+        input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+        input[type=number]{-moz-appearance:textfield}
+        .num-box{display:flex;align-items:center;width:58px;flex-shrink:0;background:var(--bg-muted);border:1px solid var(--border);border-radius:6px;padding:4px 6px}
+        .num-box input{width:100%;background:transparent;border:none;outline:none;text-align:right;font-size:11px;font-weight:700}
+        .num-box span{font-size:11px;font-weight:700;color:var(--text-muted);margin-left:2px;flex-shrink:0}
+
+        /* MODALS */
+        .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+        .modal-bg.visible{display:flex}
+        .modal-card{background:var(--bg-surface);border-radius:20px;padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow-xl);animation:mIn .18s ease}
+        @keyframes mIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+        .modal-title{font-size:17px;font-weight:700;text-align:center;margin-bottom:6px}
+        .modal-sub{font-size:13px;color:var(--text-secondary);text-align:center;margin-bottom:20px}
+        .modal-div{border:none;border-top:1px solid var(--border);margin:10px 0}
+        .modal-btn{width:100%;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s;margin-bottom:8px}
+        .modal-btn:last-child{margin-bottom:0}
+        .m-primary{background:var(--accent);color:#fff}
+        .m-primary:hover{background:var(--accent-hover)}
+        .m-outline{background:var(--accent-light);color:var(--accent-text)}
+        .m-outline:hover{background:rgba(99,102,241,.2)}
+        .m-ghost{background:var(--bg-muted);color:var(--text-primary)}
+        .m-ghost:hover{background:var(--bg-muted2)}
+        .m-cancel{background:transparent;color:var(--text-secondary)}
+        .m-cancel:hover{color:var(--text-primary)}
+        #txt-card{max-width:420px}
+        #text-input{width:100%;height:120px;padding:12px;border:1.5px solid var(--border);background:var(--bg-surface2);border-radius:12px;resize:none;outline:none;font-size:14px;transition:border-color .15s}
+        #text-input:focus{border-color:var(--accent)}
+        .txt-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+        .txt-actions button{padding:9px 20px;border-radius:10px;font-weight:600}
+
+        /* TOAST */
+        #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e293b;color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);z-index:100;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+        [data-theme="dark"] #toast{background:#334155}
+        #toast.show{transform:translateX(-50%) translateY(0)}
+    </style>
+</head>
+<body class="mode-pan">
+
+<header id="app-header">
+  <div class="hdr-left">
+    <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>
+    <div><div class="app-title">CamPlan Pro</div><div class="app-sub">Security Camera Planner</div></div>
+  </div>
+  <div class="hdr-right">
+    <button id="theme-toggle" class="icon-btn" title="Toggle theme">
+      <svg id="icon-moon" width="18" height="18" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+      <svg id="icon-sun" width="18" height="18" fill="currentColor" viewBox="0 0 20 20" style="display:none"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+    </button>
+    <button id="open-pdf-btn" class="outline-btn" title="Open PDF (Ctrl+O)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Open PDF
+    </button>
+    <input type="file" id="pdf-input" style="display:none" accept="application/pdf">
+  </div>
+</header>
+
+<div id="main-toolbar">
+  <div style="flex:1; display:flex; justify-content:flex-start;">
+    <button id="toggle-sb" class="outline-btn" style="position:relative;" title="Cameras">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      Cameras
+      <span id="annot-badge">0</span>
+    </button>
+  </div>
+  
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;">
+    <div class="tb-group">
+      <button id="undo-btn" class="tool-btn" disabled title="Undo (Ctrl+Z)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+      <button id="redo-btn" class="tool-btn" disabled title="Redo (Ctrl+Y)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
+    </div>
+    <div class="tb-div"></div>
+    <div class="page-nav">
+      <button id="prev-page" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <span id="page-info">0/0</span>
+      <button id="next-page" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="tb-div"></div>
+    <div class="tb-group" id="tool-group">
+      <button data-tool="pan" class="tool-btn active" title="Pan (V)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
+      <button data-tool="select" class="tool-btn" title="Select (S)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/></svg></button>
+      <div class="tb-minidiv"></div>
+      <button data-tool="camera-bullet" class="tool-btn" title="Bullet Camera 60 (1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></button>
+      <button data-tool="camera-dome" class="tool-btn" title="Dome Camera 90 (2)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16"/><path d="M6 10a6 6 0 0 0 12 0Z"/><circle cx="12" cy="13" r="1.5"/></svg></button>
+      <button data-tool="camera-ptz" class="tool-btn" title="PTZ Camera 360 (3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v3H8z"/><path d="M12 7v4"/><circle cx="12" cy="15" r="4"/><circle cx="12" cy="15" r="1.5"/></svg></button>
+      <div class="tb-minidiv"></div>
+      <button data-tool="text" class="tool-btn" title="Text Note (T)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+    </div>
+    <div class="tb-div"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <div class="color-wrap" title="Pick color"><input type="color" id="color-picker" value="#3b82f6"><div id="color-indicator"></div></div>
+      <button id="clear-page" class="danger-btn" title="Clear Page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
+    </div>
+  </div>
+  
+  <div style="flex:1; display:flex; justify-content:flex-end; gap:8px;">
+    <button id="download-btn" class="primary-btn" title="Export/Save">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Export / Save
+    </button>
+  </div>
+</div>
+
+<div id="main-layout">
+  <aside id="sidebar" class="closed">
+    <div class="sb-header">
+      <div class="sb-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Cameras</div>
+      <button id="close-sb" class="icon-btn" style="width:30px;height:30px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div id="annotation-list"><p class="annot-empty">No cameras yet</p></div>
+  </aside>
+  <div id="pdf-scroll">
+    <div id="pdf-wrapper">
+      <canvas id="pdf-canvas"></canvas>
+      <canvas id="annot-canvas" class="annot-layer"></canvas>
+      <div id="interact-layer" class="interact-layer"></div>
+    </div>
+    <div id="empty-state">
+      <div class="empty-card">
+        <div class="empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg></div>
+        <h3>Open a Blueprint</h3>
+        <p>Load any PDF floorplan to start placing security cameras and annotations. Drag and drop a PDF here too.</p>
+        <button id="open-pdf-empty" class="primary-btn btn-full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Select PDF File</button>
+        <p class="empty-hint">or File &rarr; Open PDF (Ctrl+O)</p>
+      </div>
+    </div>
+  </div>
+  <div id="sidebar-backdrop"></div>
+  <div id="zoom-controls" style="position:absolute; bottom:24px; right:24px; display:none; gap:8px; background:var(--bg-surface); padding:6px; border-radius:12px; box-shadow:var(--shadow-md); border:1px solid var(--border); z-index:40;">
+    <button id="zoom-out" class="icon-btn" title="Zoom Out" style="width:32px;height:32px;padding:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+    <div id="zoom-level" style="display:flex; align-items:center; justify-content:center; width: 44px; font-weight:600; font-size:12px; color:var(--text-primary);">100%</div>
+    <button id="zoom-in" class="icon-btn" title="Zoom In" style="width:32px;height:32px;padding:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+  </div>
+</div>
+
+<div id="cam-panel">
+  <div class="cp-header">
+    <div class="cp-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--accent)"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Camera Settings</div>
+    <div class="cp-actions">
+      <button id="cam-dup-btn" class="cp-btn cp-btn-a" title="Duplicate (Ctrl+D)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Clone</button>
+      <button id="cam-flip-btn" class="cp-btn cp-btn-b">Flip 180deg</button>
+    </div>
+  </div>
+  <div class="cp-rows">
+    <div class="cp-row"><span class="cp-label">Label</span><input type="text" id="cam-name" class="cp-input" placeholder="Camera name"></div>
+    <div class="cp-row"><span class="cp-label">Preset</span>
+      <select id="cam-preset" class="cp-select">
+        <option value="custom">Custom...</option>
+        <option value="dome">Dome (90deg / 20m)</option>
+        <option value="bullet">Bullet (60deg / 40m)</option>
+        <option value="ptz">PTZ (360deg / 60m)</option>
+      </select>
+    </div>
+    <div class="cp-row"><span class="cp-label">Rotation</span><input type="range" id="cam-rot" min="0" max="360" style="flex:1"><div class="num-box"><input type="number" id="cam-rot-val" min="0" max="360"><span>deg</span></div></div>
+    <div class="cp-row"><span class="cp-label">FOV</span><input type="range" id="cam-fov" min="30" max="360" style="flex:1"><div class="num-box"><input type="number" id="cam-fov-val" min="30" max="360"><span>deg</span></div></div>
+    <div class="cp-row"><span class="cp-label">Range</span><input type="range" id="cam-range" min="5" max="200" style="flex:1"><div class="num-box"><input type="number" id="cam-range-val" min="5" max="200"><span>m</span></div></div>
+    <div class="cp-row"><span class="cp-label">Size</span><input type="range" id="cam-size" min="0.5" max="3.0" step="0.1" style="flex:1"><div class="num-box"><input type="number" id="cam-size-val" min="0.5" max="3.0" step="0.1"><span>x</span></div></div>
+  </div>
+</div>
+
+<div id="export-modal" class="modal-bg">
+  <div class="modal-card">
+    <div class="modal-title">Export &amp; Save</div>
+    <div class="modal-sub">Export current page or save full project.</div>
+    <button id="export-png-btn" class="modal-btn m-outline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Export Image (PNG)</button>
+    <button id="export-pdf-btn" class="modal-btn m-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Export PDF</button>
+    <hr class="modal-div">
+    <button id="save-json-btn" class="modal-btn m-ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save Project (.json)</button>
+    <button id="load-json-btn" class="modal-btn m-ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Load Project</button>
+    <input type="file" id="load-json-input" style="display:none" accept=".json">
+    <button id="cancel-export" class="modal-btn m-cancel">Close</button>
+  </div>
+</div>
+
+<div id="text-modal" class="modal-bg">
+  <div class="modal-card" id="txt-card">
+    <div class="modal-title" style="text-align:left;margin-bottom:12px">Add Text Note</div>
+    <textarea id="text-input" placeholder="Type your note..."></textarea>
+    <div class="txt-actions">
+      <button id="cancel-text" class="m-cancel" style="padding:9px 16px;border-radius:10px;font-weight:600">Cancel</button>
+      <button id="save-text" class="m-primary" style="padding:9px 20px;border-radius:10px;font-weight:600;color:#fff;background:var(--accent);border:none">Add Note</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="vendor/pdfjs.js"></script>
+<script src="vendor/jspdf.js"></script>
+<script>
+const IS_EL = typeof window.electronAPI !== "undefined";
+
+// Theme
+const moonI = document.getElementById("icon-moon"), sunI = document.getElementById("icon-sun");
+function applyTheme(){const d=document.documentElement.getAttribute("data-theme")==="dark";moonI.style.display=d?"none":"";sunI.style.display=d?"":"none"}
+applyTheme();
+document.getElementById("theme-toggle").addEventListener("click",()=>{const d=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",d?"":"dark");localStorage.setItem("theme",d?"light":"dark");applyTheme()});
+
+// PDF.js
+pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdfjs-worker.js";
+
+const state={pdfDoc:null,pageNum:1,pageCount:0,baseScale:1.5,customZoom:false,currentScale:1.5,currentTool:"pan",currentColor:"#3b82f6",isDrawing:false,startX:0,startY:0,annotations:{},selectedIdx:-1,dragAction:null,dragOffsetX:0,dragOffsetY:0,cameraCounter:0,history:[],historyIdx:-1,currentTextPos:null};
+
+const $=id=>document.getElementById(id);
+const DOM={toolbar:$("main-toolbar"),pdfScroll:$("pdf-scroll"),wrapper:$("pdf-wrapper"),pdfC:$("pdf-canvas"),annotC:$("annot-canvas"),interact:$("interact-layer"),pageInfo:$("page-info"),empty:$("empty-state"),annotList:$("annotation-list"),badge:$("annot-badge"),sidebar:$("sidebar"),backdrop:$("sidebar-backdrop"),textModal:$("text-modal"),textInput:$("text-input"),exportModal:$("export-modal"),toast:$("toast"),colorPicker:$("color-picker"),colorInd:$("color-indicator"),camPanel:$("cam-panel"),camName:$("cam-name"),camPreset:$("cam-preset"),camRot:$("cam-rot"),camRotV:$("cam-rot-val"),camFov:$("cam-fov"),camFovV:$("cam-fov-val"),camRange:$("cam-range"),camRangeV:$("cam-range-val"),camSize:$("cam-size"),camSizeV:$("cam-size-val"),undoBtn:$("undo-btn"),redoBtn:$("redo-btn"),zoomIn:$("zoom-in"),zoomOut:$("zoom-out"),zoomLevel:$("zoom-level")};
+
+let toastT;
+function toast(m){DOM.toast.textContent=m;DOM.toast.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>DOM.toast.classList.remove("show"),3000)}
+
+function cleanNum(v,def,min,max){v=Number(v);if(!Number.isFinite(v))return def;return Math.min(max,Math.max(min,v))}
+function cleanText(v,def,max){return String(v??def).slice(0,max)}
+function cleanColor(v){v=String(v||"");return /^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():"#3b82f6"}
+function normalizeProject(data){if(!data||typeof data!=="object"||!data.annotations||typeof data.annotations!=="object")throw new Error("Invalid project");const out={},pages=data.annotations;Object.entries(pages).forEach(([page,items])=>{const p=parseInt(page,10);if(!Number.isInteger(p)||p<1||p>10000||!Array.isArray(items))return;const cleaned=[];items.slice(0,1000).forEach(a=>{if(!a||typeof a!=="object")return;const base={x:cleanNum(a.x,0,-100000,100000),y:cleanNum(a.y,0,-100000,100000),color:cleanColor(a.color)};if(a.type==="camera"){const style=["bullet","dome","ptz"].includes(a.camStyle)?a.camStyle:"bullet";const def={bullet:{fov:60,range:40},dome:{fov:90,range:20},ptz:{fov:360,range:60}}[style];cleaned.push({...base,type:"camera",rotation:cleanNum(a.rotation,180,0,359),fov:cleanNum(a.fov,def.fov,1,360),range:cleanNum(a.range,def.range,1,10000),scale:cleanNum(a.scale,1,0.1,10),name:cleanText(a.name,"Camera",80),camStyle:style})}else if(a.type==="text"){const text=cleanText(a.text,"",1000);if(!text.trim())return;cleaned.push({...base,type:"text",text,w:cleanNum(a.w,120,1,10000),h:cleanNum(a.h,text.split("\n").length*22,1,10000)})}});if(cleaned.length)out[p]=cleaned});return{annotations:out,cameraCounter:cleanNum(data.cameraCounter,0,0,100000)}}
+function loadProjectData(data){const p=normalizeProject(data);state.annotations=p.annotations;state.cameraCounter=p.cameraCounter;state.selectedIdx=-1;saveHist();if(state.pdfDoc){redraw();updateSB();syncCamUI()}return Object.values(state.annotations).reduce((n,a)=>n+a.length,0)}
+
+// History
+function saveHist(){state.history=state.history.slice(0,state.historyIdx+1);state.history.push({pageNum:state.pageNum,annotations:JSON.parse(JSON.stringify(state.annotations))});state.historyIdx++;updateHistUI()}
+function updateHistUI(){DOM.undoBtn.disabled=state.historyIdx<=0;DOM.redoBtn.disabled=state.historyIdx>=state.history.length-1}
+function undo(){if(state.historyIdx>0){state.historyIdx--;applyHist()}}
+function redo(){if(state.historyIdx<state.history.length-1){state.historyIdx++;applyHist()}}
+function applyHist(){const h=state.history[state.historyIdx];state.annotations=JSON.parse(JSON.stringify(h.annotations));if(state.pageNum!==h.pageNum){state.pageNum=h.pageNum;renderPage(state.pageNum).then(()=>{state.selectedIdx=-1;refresh()})}else{state.selectedIdx=-1;refresh()}}
+function refresh(){redraw();updateSB();syncCamUI();updateHistUI()}
+DOM.undoBtn.addEventListener("click",undo);DOM.redoBtn.addEventListener("click",redo);
+
+// PDF load
+async function loadBuf(buf,name){
+  try{
+    DOM.empty.innerHTML="<div style='font-size:16px;font-weight:700;color:var(--accent)'>Loading PDF...</div>";
+    const ta=new Uint8Array(buf);
+    state.pdfDoc=await pdfjsLib.getDocument(ta).promise;
+    state.pageCount=state.pdfDoc.numPages;state.pageNum=1;
+    state.annotations={};state.selectedIdx=-1;state.history=[];state.historyIdx=-1;
+    DOM.wrapper.classList.add("visible");DOM.empty.style.display="none";DOM.toolbar.classList.add("visible");
+    $("zoom-controls").style.display="flex";
+    await renderPage(state.pageNum);saveHist();toast("Loaded: "+(name||"document.pdf"));
+  }catch(e){toast("Error: "+e.message);DOM.empty.innerHTML="<div style='color:var(--red);font-weight:700'>Failed to load PDF</div>"}
+}
+function openPDF(){$("pdf-input").click()}
+$("pdf-input").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(f.type!=="application/pdf")return toast("Please select a PDF");loadBuf(await f.arrayBuffer(),f.name);e.target.value=""});
+$("open-pdf-btn").addEventListener("click",openPDF);
+$("open-pdf-empty").addEventListener("click",openPDF);
+document.body.addEventListener("dragover",e=>e.preventDefault());
+document.body.addEventListener("drop",async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type==="application/pdf")loadBuf(await f.arrayBuffer(),f.name)});
+if(IS_EL){window.electronAPI.onOpenPdfPath(async fp=>{const r=await window.electronAPI.readPdfFile(fp);if(r.success)loadBuf(r.data,fp.split(/[\/]/).pop());else toast("Could not read file")})}
+
+// Render
+async function renderPage(num){
+  if(!state.pdfDoc)return;
+  const page=await state.pdfDoc.getPage(num);
+  const cw=DOM.pdfScroll.clientWidth-48;
+  const uv=page.getViewport({scale:1.0});
+  if(!state.customZoom){state.currentScale=Math.min(state.baseScale,cw/uv.width);}else{state.currentScale=state.baseScale;}
+  if(DOM.zoomLevel) DOM.zoomLevel.textContent = Math.round(state.currentScale * 100) + "%";
+  const vp=page.getViewport({scale:state.currentScale});
+  const dpr=window.devicePixelRatio||1;
+  [DOM.pdfC,DOM.annotC].forEach(c=>{c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);c.style.width=Math.floor(vp.width)+"px";c.style.height=Math.floor(vp.height)+"px"});
+  DOM.wrapper.style.width=Math.floor(vp.width)+"px";DOM.wrapper.style.height=Math.floor(vp.height)+"px";
+  await page.render({canvasContext:DOM.pdfC.getContext("2d"),transform:[dpr,0,0,dpr,0,0],viewport:vp}).promise;
+  DOM.pageInfo.textContent=num+"/"+state.pageCount;
+  $("prev-page").disabled=num<=1;$("next-page").disabled=num>=state.pageCount;
+  redraw();updateSB();syncCamUI();
+}
+$("prev-page").addEventListener("click",()=>{state.pageNum--;state.selectedIdx=-1;renderPage(state.pageNum)});
+$("next-page").addEventListener("click",()=>{state.pageNum++;state.selectedIdx=-1;renderPage(state.pageNum)});
+
+function coords(e){const r=DOM.interact.getBoundingClientRect();let cx=e.clientX,cy=e.clientY;if(e.touches?.length){cx=e.touches[0].clientX;cy=e.touches[0].clientY}else if(e.changedTouches?.length){cx=e.changedTouches[0].clientX;cy=e.changedTouches[0].clientY}return{x:(cx-r.left)/state.currentScale,y:(cy-r.top)/state.currentScale}}
+
+function redraw(){const ctx=DOM.annotC.getContext("2d");ctx.clearRect(0,0,DOM.annotC.width,DOM.annotC.height);(state.annotations[state.pageNum]||[]).forEach(a=>drawShape(ctx,a));if(state.currentTool==="select"&&state.selectedIdx>=0){const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(a)drawSel(ctx,a)}}
+
+function drawSel(ctx,a){const os=window.devicePixelRatio||1;const s=state.currentScale*os;const ax=a.x*s,ay=a.y*s,aw=(a.w||0)*s,ah=(a.h||0)*s;ctx.save();ctx.strokeStyle="#3b82f6";ctx.lineWidth=2*os;ctx.setLineDash([5*os,5*os]);if(a.type==="camera"){ctx.beginPath();ctx.arc(ax,ay,22*s*(a.scale||1),0,Math.PI*2);ctx.stroke()}else{ctx.strokeRect(ax,ay,aw,ah);ctx.setLineDash([]);ctx.fillStyle="#fff";const hs=5*os;[[ax,ay],[ax+aw,ay],[ax,ay+ah],[ax+aw,ay+ah]].forEach(([hx,hy])=>{ctx.fillRect(hx-hs,hy-hs,hs*2,hs*2);ctx.strokeRect(hx-hs,hy-hs,hs*2,hs*2)})}ctx.restore()}
+
+function drawShape(ctx,a){const os=window.devicePixelRatio||1;const s=state.currentScale*os;const ax=a.x*s,ay=a.y*s;if(a.type==="camera"){const ar=(a.rotation-90)*(Math.PI/180),hf=(a.fov/2)*(Math.PI/180),r=a.range*s,sc=(a.scale||1)*s,st=a.camStyle||"bullet";ctx.beginPath();ctx.moveTo(ax,ay);ctx.arc(ax,ay,r,ar-hf,ar+hf);ctx.closePath();ctx.fillStyle=a.color+"33";ctx.fill();ctx.strokeStyle=a.color;ctx.lineWidth=2*os;ctx.stroke();ctx.save();ctx.translate(ax,ay);ctx.rotate(ar);ctx.scale(sc,sc);ctx.translate(-12,-12);if(st==="dome"){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(2,2,6,20,2);else ctx.rect(2,2,6,20);ctx.arc(8,12,10,-Math.PI/2,Math.PI/2);ctx.fillStyle="#1e293b";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();ctx.beginPath();ctx.arc(11,12,1.5,0,Math.PI*2);ctx.fillStyle="#ef4444";ctx.fill()}else if(st==="ptz"){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(2,4,4,16,1);else ctx.rect(2,4,4,16);ctx.rect(6,10,6,4);ctx.fillStyle="#1e293b";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();ctx.beginPath();ctx.arc(16,12,7,0,Math.PI*2);ctx.fillStyle="#1e293b";ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(18,12,1.5,0,Math.PI*2);ctx.fillStyle="#ef4444";ctx.fill()}else{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(1,5,15,14,2);else ctx.rect(1,5,15,14);ctx.moveTo(23,7);ctx.lineTo(16,12);ctx.lineTo(23,17);ctx.lineTo(23,7);ctx.fillStyle="#1e293b";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();ctx.beginPath();ctx.arc(5,9,1.5,0,Math.PI*2);ctx.fillStyle="#ef4444";ctx.fill()}ctx.restore();ctx.font="bold "+(12*s)+"px system-ui";ctx.fillStyle="#1e293b";ctx.strokeStyle="white";ctx.lineWidth=4*os;ctx.lineJoin="round";const lo=15*sc;ctx.strokeText(a.name,ax+lo,ay-lo);ctx.fillText(a.name,ax+lo,ay-lo);return}if(a.type==="text"){ctx.fillStyle=a.color;ctx.font="bold "+(16*s)+"px system-ui";ctx.textBaseline="top";ctx.strokeStyle="white";ctx.lineWidth=4*os;ctx.lineJoin="round";a.text.split("\n").forEach((ln,i)=>{ctx.strokeText(ln,ax,ay+i*22*s);ctx.fillText(ln,ax,ay+i*22*s)})}}
+
+function syncCamUI(){const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(a?.color){state.currentColor=a.color;DOM.colorPicker.value=state.currentColor;DOM.colorInd.style.background=state.currentColor}if(a&&a.type==="camera"){DOM.camPanel.classList.add("visible");DOM.camName.value=a.name;DOM.camRot.value=a.rotation;DOM.camRotV.value=a.rotation;DOM.camFov.value=a.fov;DOM.camFovV.value=a.fov;DOM.camRange.value=a.range;DOM.camRangeV.value=a.range;const sv=parseFloat(a.scale||1).toFixed(1);DOM.camSize.value=sv;DOM.camSizeV.value=sv;const iD=a.camStyle==="dome"&&a.fov===90&&a.range===20,iP=a.camStyle==="ptz"&&a.fov===360&&a.range===60,iB=(a.camStyle==="bullet"||!a.camStyle)&&a.fov===60&&a.range===40;DOM.camPreset.value=iD?"dome":iP?"ptz":iB?"bullet":"custom";redraw()}else{DOM.camPanel.classList.remove("visible")}}
+
+function makeIconPath(d){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);return p}
+function makeIconCircle(cx,cy,r){const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",cx);c.setAttribute("cy",cy);c.setAttribute("r",r);return c}
+function makeIconRect(x,y,w,h,rx,ry){const r=document.createElementNS("http://www.w3.org/2000/svg","rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",w);r.setAttribute("height",h);if(rx!==undefined)r.setAttribute("rx",rx);if(ry!==undefined)r.setAttribute("ry",ry);return r}
+function appendAnnotIcon(svg,a){if(a.type==="text"){svg.appendChild(makeIconPath("M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"))}else if(a.camStyle==="dome"){svg.appendChild(makeIconPath("M4 10h16"));svg.appendChild(makeIconPath("M6 10a6 6 0 0 0 12 0Z"));svg.appendChild(makeIconCircle("12","13","1.5"))}else if(a.camStyle==="ptz"){svg.appendChild(makeIconPath("M8 4h8v3H8z"));svg.appendChild(makeIconPath("M12 7v4"));svg.appendChild(makeIconCircle("12","15","4"));svg.appendChild(makeIconCircle("12","15","1.5"))}else{svg.appendChild(makeIconPath("M23 7l-7 5 7 5V7z"));svg.appendChild(makeIconRect("1","5","15","14","2","2"))}}
+function updateSB(){const ann=state.annotations[state.pageNum]||[];if(ann.length){DOM.badge.textContent=ann.length;DOM.badge.classList.add("visible")}else DOM.badge.classList.remove("visible");DOM.annotList.textContent="";if(!ann.length){const empty=document.createElement("p");empty.className="annot-empty";empty.textContent="No cameras";DOM.annotList.appendChild(empty);return}ann.forEach((a,i)=>{const el=document.createElement("div");el.className="annot-item"+(state.selectedIdx===i?" selected":"");const color=/^#[0-9a-f]{6}$/i.test(a.color||"")?a.color:"#3b82f6";const icon=document.createElement("div");icon.className="annot-icon";icon.style.background=color+"22";icon.style.color=color;const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("width","17");svg.setAttribute("height","17");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2.5");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");appendAnnotIcon(svg,a);icon.appendChild(svg);const content=document.createElement("div");content.className="annot-content";const ri=document.createElement("input");ri.className="annot-rename";ri.type="text";ri.value=a.type==="text"?(a.text||"").split("\n")[0]:(a.name||a.type||"");ri.placeholder="Name...";content.appendChild(ri);const del=document.createElement("button");del.className="del-annot";del.dataset.index=i;del.title="Delete";const dsvg=document.createElementNS("http://www.w3.org/2000/svg","svg");dsvg.setAttribute("width","15");dsvg.setAttribute("height","15");dsvg.setAttribute("viewBox","0 0 24 24");dsvg.setAttribute("fill","none");dsvg.setAttribute("stroke","currentColor");dsvg.setAttribute("stroke-width","2");["M3 6h18","M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6","M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"].forEach(d=>dsvg.appendChild(makeIconPath(d)));del.appendChild(dsvg);el.append(icon,content,del);el.addEventListener("click",e=>{if(e.target.closest(".del-annot"))return;setTool("select");state.selectedIdx=i;refresh()});ri.addEventListener("input",e=>{if(a.type==="camera"){a.name=e.target.value;if(state.selectedIdx===i)DOM.camName.value=e.target.value}else if(a.type==="text")a.text=e.target.value;redraw()});ri.addEventListener("change",saveHist);DOM.annotList.appendChild(el)})}
+
+DOM.annotList.addEventListener("click",e=>{const b=e.target.closest(".del-annot");if(b){state.selectedIdx=parseInt(b.dataset.index);delSel()}});
+
+function delSel(){if(state.selectedIdx<0)return;(state.annotations[state.pageNum]||[]).splice(state.selectedIdx,1);state.selectedIdx=-1;saveHist();syncCamUI();redraw();updateSB()}
+function dupSel(){const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(!a)return;const cl=JSON.parse(JSON.stringify(a));cl.x+=30;cl.y+=30;if(cl.type==="camera"){state.cameraCounter++;cl.name="Cam "+state.cameraCounter}state.annotations[state.pageNum].push(cl);state.selectedIdx=state.annotations[state.pageNum].length-1;saveHist();setTool("select");redraw();updateSB();syncCamUI()}
+
+function setTool(t){state.currentTool=t;if(t!=="select"){state.selectedIdx=-1;syncCamUI();redraw();updateSB()}document.querySelectorAll(".tool-btn[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));const m={pan:"mode-pan",select:"mode-select"};document.body.className=document.body.className.replace(/mode-\w+/,m[t]||"mode-draw")}
+document.querySelectorAll(".tool-btn[data-tool]").forEach(b=>b.addEventListener("click",()=>setTool(b.dataset.tool)));
+
+function hitA(x,y){const ann=state.annotations[state.pageNum]||[];for(let i=ann.length-1;i>=0;i--){const a=ann[i];if(a.type==="camera"){if(Math.hypot(x-a.x,y-a.y)<30*(a.scale||1))return i;continue}const[mx,Mx,my,My]=[Math.min(a.x,a.x+a.w),Math.max(a.x,a.x+a.w),Math.min(a.y,a.y+a.h),Math.max(a.y,a.y+a.h)];const pd=15/state.currentScale;if(x>=mx-pd&&x<=Mx+pd&&y>=my-pd&&y<=My+pd)return i}return-1}
+function hitH(x,y,a){if(a.type==="camera")return null;const hs=15/state.currentScale;if(Math.abs(x-a.x)<=hs&&Math.abs(y-a.y)<=hs)return"tl";if(Math.abs(x-(a.x+a.w))<=hs&&Math.abs(y-a.y)<=hs)return"tr";if(Math.abs(x-a.x)<=hs&&Math.abs(y-(a.y+a.h))<=hs)return"bl";if(Math.abs(x-(a.x+a.w))<=hs&&Math.abs(y-(a.y+a.h))<=hs)return"br";return null}
+
+DOM.interact.addEventListener("mousedown",startI);DOM.interact.addEventListener("touchstart",startI,{passive:false});window.addEventListener("mousemove",moveI);window.addEventListener("touchmove",moveI,{passive:false});window.addEventListener("mouseup",endI);window.addEventListener("touchend",endI);
+
+function startI(e){if(!state.pdfDoc||state.currentTool==="pan")return;if(e.type==="touchstart")e.preventDefault();const c=coords(e);if(state.currentTool.startsWith("camera-")){const cs=state.currentTool.split("-")[1];const fM={dome:90,ptz:360,bullet:60},rM={dome:20,ptz:60,bullet:40};if(!state.annotations[state.pageNum])state.annotations[state.pageNum]=[];state.cameraCounter++;state.annotations[state.pageNum].push({type:"camera",x:c.x,y:c.y,rotation:180,fov:fM[cs]||60,range:rM[cs]||40,scale:1.0,name:"Cam "+state.cameraCounter,color:state.currentColor,camStyle:cs});state.selectedIdx=state.annotations[state.pageNum].length-1;saveHist();setTool("select");redraw();updateSB();syncCamUI();return}if(state.currentTool==="select"){const ann=state.annotations[state.pageNum]||[];if(state.selectedIdx>=0&&ann[state.selectedIdx]){const h=hitH(c.x,c.y,ann[state.selectedIdx]);if(h){state.dragAction=h;state.isDrawing=true;state.startX=c.x;state.startY=c.y;return}}const idx=hitA(c.x,c.y);state.selectedIdx=idx;syncCamUI();updateSB();redraw();if(idx>=0){state.dragAction="move";state.isDrawing=true;state.dragOffsetX=c.x-ann[idx].x;state.dragOffsetY=c.y-ann[idx].y}else state.dragAction=null;return}state.startX=c.x;state.startY=c.y;state.isDrawing=true;if(state.currentTool==="text"){state.currentTextPos={x:state.startX,y:state.startY};DOM.textModal.classList.add("visible");DOM.textInput.focus();state.isDrawing=false}}
+
+let raf;
+function moveI(e){if(!state.isDrawing||state.currentTool==="pan")return;if(e.type==="touchmove")e.preventDefault();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const c=coords(e);if(state.currentTool==="select"&&state.selectedIdx>=0){const a=state.annotations[state.pageNum][state.selectedIdx];if(state.dragAction==="move"){a.x=c.x-state.dragOffsetX;a.y=c.y-state.dragOffsetY}else if(a.type!=="camera"){if(state.dragAction==="tl"){a.w-=c.x-a.x;a.h-=c.y-a.y;a.x=c.x;a.y=c.y}else if(state.dragAction==="tr"){a.w=c.x-a.x;a.h-=c.y-a.y;a.y=c.y}else if(state.dragAction==="bl"){a.w-=c.x-a.x;a.h=c.y-a.y;a.x=c.x}else if(state.dragAction==="br"){a.w=c.x-a.x;a.h=c.y-a.y}}redraw()}})}
+
+function endI(){if(!state.isDrawing||state.currentTool==="pan")return;state.isDrawing=false;if(state.currentTool==="select"){if(state.selectedIdx>=0){const a=state.annotations[state.pageNum][state.selectedIdx];if(a.type!=="camera"){if(a.w<0){a.x+=a.w;a.w=Math.abs(a.w)}if(a.h<0){a.y+=a.h;a.h=Math.abs(a.h)}}saveHist();redraw()}state.dragAction=null}}
+
+// Color
+DOM.colorPicker.addEventListener("input",e=>{state.currentColor=e.target.value;DOM.colorInd.style.background=state.currentColor;const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(a){a.color=state.currentColor;redraw();updateSB()}});
+DOM.colorPicker.addEventListener("change",saveHist);
+DOM.colorInd.style.background=state.currentColor;
+
+$("clear-page").addEventListener("click",()=>{if(confirm("Clear all annotations on this page?")){state.annotations[state.pageNum]=[];state.selectedIdx=-1;saveHist();syncCamUI();redraw();updateSB()}});
+
+// Sidebar
+function openSB(){DOM.sidebar.classList.add("open");DOM.backdrop.classList.add("visible")}
+function closeSB(){DOM.sidebar.classList.remove("open");DOM.backdrop.classList.remove("visible")}
+function toggleDesktopSB(){
+  if(window.innerWidth<=900){openSB();}
+  else{DOM.sidebar.classList.toggle("closed");setTimeout(()=>{if(state.pdfDoc)renderPage(state.pageNum);},300)}
+}
+$("toggle-sb").addEventListener("click",toggleDesktopSB);$("close-sb").addEventListener("click",closeSB);DOM.backdrop.addEventListener("click",closeSB);
+
+// Zoom
+$("zoom-in").addEventListener("click",()=>{state.customZoom=true;state.baseScale=Math.min(4.0,state.currentScale+0.25);if(state.pdfDoc)renderPage(state.pageNum);});
+$("zoom-out").addEventListener("click",()=>{state.customZoom=true;state.baseScale=Math.max(0.25,state.currentScale-0.25);if(state.pdfDoc)renderPage(state.pageNum);});
+
+// Camera controls
+DOM.camName.addEventListener("input",e=>{const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(a?.type==="camera"){a.name=e.target.value;redraw()}});
+DOM.camName.addEventListener("change",saveHist);
+DOM.camPreset.addEventListener("change",e=>{const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(!a||a.type!=="camera"||e.target.value==="custom")return;const p={dome:{fov:90,range:20,camStyle:"dome"},bullet:{fov:60,range:40,camStyle:"bullet"},ptz:{fov:360,range:60,camStyle:"ptz"}};Object.assign(a,p[e.target.value]);DOM.camFov.value=a.fov;DOM.camFovV.value=a.fov;DOM.camRange.value=a.range;DOM.camRangeV.value=a.range;redraw();updateSB();saveHist()});
+
+function syncSlider(sl,ni,prop,isFloat){const h=e=>{const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(!a||a.type!=="camera")return;let v=isFloat?parseFloat(e.target.value):parseInt(e.target.value);if(isNaN(v))return;if(e.target===sl)ni.value=v;else sl.value=v;a[prop]=v;redraw()};sl.addEventListener("input",h);ni.addEventListener("input",h);sl.addEventListener("change",()=>{updateSB();saveHist()});ni.addEventListener("change",()=>{updateSB();saveHist()})}
+syncSlider(DOM.camRot,DOM.camRotV,"rotation");syncSlider(DOM.camFov,DOM.camFovV,"fov");syncSlider(DOM.camRange,DOM.camRangeV,"range");syncSlider(DOM.camSize,DOM.camSizeV,"scale",true);
+
+$("cam-flip-btn").addEventListener("click",()=>{const nr=((parseInt(DOM.camRot.value)||0)+180)%360;DOM.camRot.value=nr;DOM.camRotV.value=nr;const a=(state.annotations[state.pageNum]||[])[state.selectedIdx];if(a?.type==="camera"){a.rotation=nr;redraw();saveHist()}});
+$("cam-dup-btn").addEventListener("click",dupSel);
+
+// Text note
+$("save-text").addEventListener("click",()=>{const v=DOM.textInput.value.trim();if(v&&state.currentTextPos){if(!state.annotations[state.pageNum])state.annotations[state.pageNum]=[];const ctx=DOM.annotC.getContext("2d");ctx.font="bold 16px system-ui";let mw=0;v.split("\n").forEach(l=>mw=Math.max(mw,ctx.measureText(l).width));state.annotations[state.pageNum].push({type:"text",text:v,x:state.currentTextPos.x,y:state.currentTextPos.y,w:mw,h:v.split("\n").length*22,color:state.currentColor});state.selectedIdx=state.annotations[state.pageNum].length-1;saveHist();setTool("select");redraw();updateSB()}closeText()});
+$("cancel-text").addEventListener("click",closeText);
+function closeText(){DOM.textModal.classList.remove("visible");DOM.textInput.value="";state.currentTextPos=null}
+
+// Keyboard
+window.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;const ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();if(ctrl&&k==="z"){e.shiftKey?redo():undo();e.preventDefault();return}if(ctrl&&k==="y"){redo();e.preventDefault();return}if(ctrl&&k==="d"){dupSel();e.preventDefault();return}if(e.key==="Delete"||e.key==="Backspace"){delSel();e.preventDefault();return}if(e.key==="Escape"){state.selectedIdx=-1;syncCamUI();redraw();updateSB();e.preventDefault();return}if(k==="v")setTool("pan");else if(k==="s")setTool("select");else if(e.key==="1")setTool("camera-bullet");else if(e.key==="2")setTool("camera-dome");else if(e.key==="3")setTool("camera-ptz");else if(k==="t")setTool("text")});
+
+// Export modal
+$("download-btn").addEventListener("click",()=>DOM.exportModal.classList.add("visible"));
+$("cancel-export").addEventListener("click",()=>DOM.exportModal.classList.remove("visible"));
+DOM.exportModal.addEventListener("click",e=>{if(e.target===DOM.exportModal)DOM.exportModal.classList.remove("visible")});
+
+function merged(){const tmp=document.createElement("canvas");tmp.width=DOM.pdfC.width;tmp.height=DOM.pdfC.height;const ctx=tmp.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,tmp.width,tmp.height);ctx.drawImage(DOM.pdfC,0,0);ctx.drawImage(DOM.annotC,0,0);return tmp}
+
+async function expPng(){if(!state.pdfDoc)return toast("Load a PDF first");const c=merged();const b64=c.toDataURL("image/png").split(",")[1];const name="Blueprint-Page-"+state.pageNum+".png";if(IS_EL){const r=await window.electronAPI.saveFileDialog({defaultName:name,filters:[{name:"PNG Image",extensions:["png"]}]});if(!r.canceled&&r.filePath){const res=await window.electronAPI.writeFile({filePath:r.filePath,data:b64,encoding:"base64"});if(res.success)toast("Exported as PNG");else toast("Error: "+res.error)}}else{const a=document.createElement("a");a.download=name;a.href=c.toDataURL("image/png");a.click();toast("Exported as PNG")}}
+
+async function expPdf(){if(!state.pdfDoc)return toast("Load a PDF first");const c=merged();const{jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:c.width>c.height?"landscape":"portrait",unit:"px",format:[c.width,c.height]});pdf.addImage(c.toDataURL("image/jpeg",1.0),"JPEG",0,0,c.width,c.height);const name="Blueprint-Page-"+state.pageNum+".pdf";if(IS_EL){const r=await window.electronAPI.saveFileDialog({defaultName:name,filters:[{name:"PDF Document",extensions:["pdf"]}]});if(!r.canceled&&r.filePath){const b64=pdf.output("datauristring").split(",")[1];const res=await window.electronAPI.writeFile({filePath:r.filePath,data:b64,encoding:"base64"});if(res.success)toast("Exported as PDF");else toast("Error: "+res.error)}}else{pdf.save(name);toast("Exported as PDF")}}
+
+async function savePrj(){if(!Object.keys(state.annotations).length)return toast("No annotations to save");const payload=JSON.stringify({annotations:state.annotations,cameraCounter:state.cameraCounter},null,2);const name="CamPlan-Project.json";if(IS_EL){const r=await window.electronAPI.saveFileDialog({defaultName:name,filters:[{name:"CamPlan Project",extensions:["json"]}]});if(!r.canceled&&r.filePath){const res=await window.electronAPI.writeFile({filePath:r.filePath,data:payload});if(res.success)toast("Project Saved");else toast("Error: "+res.error)}}else{const a=document.createElement("a");a.download=name;a.href=URL.createObjectURL(new Blob([payload],{type:"application/json"}));a.click();toast("Project Saved")}}
+
+$("export-png-btn").addEventListener("click",()=>{expPng();DOM.exportModal.classList.remove("visible")});
+$("export-pdf-btn").addEventListener("click",()=>{expPdf();DOM.exportModal.classList.remove("visible")});
+$("save-json-btn").addEventListener("click",()=>{savePrj();DOM.exportModal.classList.remove("visible")});
+$("load-json-btn").addEventListener("click",()=>$("load-json-input").click());
+$("load-json-input").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const count=loadProjectData(JSON.parse(ev.target.result));DOM.exportModal.classList.remove("visible");toast(count?"Project Loaded":"Project Loaded (no annotations)")}catch{toast("Invalid project file")}};rd.readAsText(f);e.target.value=""});
+
+if(IS_EL){window.electronAPI.onMenuUndo(undo);window.electronAPI.onMenuRedo(redo);window.electronAPI.onMenuDelete(delSel);window.electronAPI.onMenuDuplicate(dupSel);window.electronAPI.onMenuDeselect(()=>{state.selectedIdx=-1;syncCamUI();redraw();updateSB()});window.electronAPI.onMenuClearPage(()=>{if(confirm("Clear this page?")){state.annotations[state.pageNum]=[];state.selectedIdx=-1;saveHist();syncCamUI();redraw();updateSB()}});window.electronAPI.onMenuTool(setTool);window.electronAPI.onMenuSaveProject(savePrj);window.electronAPI.onMenuExportPng(expPng);window.electronAPI.onMenuExportPdf(expPdf);window.electronAPI.onLoadProjectData(json=>{try{const count=loadProjectData(JSON.parse(json));toast(count?"Project Loaded":"Project Loaded (no annotations)")}catch{toast("Invalid project file")}})}
+</script>
+</body>
+</html>
